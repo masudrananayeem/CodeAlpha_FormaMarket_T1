@@ -9,8 +9,9 @@ import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import Orders, { OrderSuccess } from './pages/Orders';
 import Admin from './pages/Admin';
+import Wishlist from './pages/Wishlist';
 import './styles.css';
 function App() {
-  return <StoreProvider><BrowserRouter><Routes><Route element={<Layout/>}><Route index element={<Home/>}/><Route path="shop" element={<Shop/>}/><Route path="product/:slug" element={<ProductDetail/>}/><Route path="login" element={<Auth mode="login"/>}/><Route path="register" element={<Auth mode="register"/>}/><Route path="cart" element={<Cart/>}/><Route path="checkout" element={<Checkout/>}/><Route path="orders" element={<Orders/>}/><Route path="order-success" element={<OrderSuccess/>}/><Route path="admin" element={<Admin/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Route></Routes></BrowserRouter></StoreProvider>;
+  return <StoreProvider><BrowserRouter><Routes><Route element={<Layout/>}><Route index element={<Home/>}/><Route path="shop" element={<Shop/>}/><Route path="product/:slug" element={<ProductDetail/>}/><Route path="login" element={<Auth mode="login"/>}/><Route path="register" element={<Auth mode="register"/>}/><Route path="cart" element={<Cart/>}/><Route path="wishlist" element={<Wishlist/>}/><Route path="checkout" element={<Checkout/>}/><Route path="orders" element={<Orders/>}/><Route path="order-success" element={<OrderSuccess/>}/><Route path="admin" element={<Admin/>}/><Route path="*" element={<Navigate to="/" replace/>}/></Route></Routes></BrowserRouter></StoreProvider>;
 }
 export default App;
