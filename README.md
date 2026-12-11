@@ -1,162 +1,140 @@
-# FORMA Market
+# FORMA Market — V2 Premium Edition
 
-**CodeAlpha Internship — Full Stack Development / Task 1: Simple E-commerce Store**
+A full-stack creative e-commerce marketplace built for the CodeAlpha Full Stack Development internship (Task 1: Simple E-commerce Store). The repository keeps the frontend and backend separate while sharing one GitHub repository.
 
-FORMA Market is a creative marketplace for art, prints, apparel, objects and accessories. The project follows the FORMA philosophy: *A place for thoughtful creativity. Every object has a point of view.*
+## V2 highlights
 
-## Project structure
+- Premium, responsive editorial storefront with curated product collections.
+- Product catalogue with category filters, text search, sorting and product detail pages.
+- Persistent shopping cart, customer registration/login and JWT-protected sessions.
+- Checkout with server-side price/stock validation, Cash on Delivery and order history.
+- Admin control room with sales/order/customer/product overview.
+- Admin product CRUD (create, edit, delete) and order status management.
+- Low-stock overview and stock restoration when an order is cancelled.
+- MongoDB/Mongoose models, password hashing, Helmet, CORS, request rate limits and centralized API errors.
+
+## Repository structure
 
 ```text
 CodeAlpha_FormaMarket/
-├── frontend/       # React + Vite + TypeScript storefront
-├── backend/        # Node.js + Express REST API
-├── package.json    # Root development scripts
+├── frontend/                 # React + Vite + TypeScript + Tailwind
+│   ├── public/
+│   └── src/
+│       ├── components/
+│       ├── context/
+│       ├── pages/             # Storefront, account, checkout, admin
+│       ├── services/
+│       └── types.ts
+├── backend/                  # Node.js + Express + MongoDB
+│   └── src/
+│       ├── config/
+│       ├── controllers/
+│       ├── middleware/
+│       ├── models/
+│       ├── routes/
+│       └── utils/
+├── package.json
 └── README.md
 ```
 
-## Features
-
-- Product listing, category filtering, text search and sorting
-- Product details and stock availability
-- Persistent shopping cart (browser local storage)
-- Customer registration and login with bcrypt password hashing and JWT authentication
-- Checkout with shipping details and Cash on Delivery
-- Server-side price calculation, stock validation and order creation
-- Customer order history
-- Admin-protected product create, update and delete API routes
-- Responsive editorial storefront, mobile navigation and accessible form labels
-- API health endpoint at `/api/health`
-
 ## Requirements
 
-- Node.js 18.18+ (Node.js 20 LTS recommended)
+- Node.js 20 or newer recommended
 - npm
-- MongoDB Community Server running locally, or a MongoDB Atlas connection string
+- MongoDB local instance or MongoDB Atlas database
 
 ## Setup
 
-### 1. Install dependencies
+1. Extract the ZIP and open the `CodeAlpha_FormaMarket` folder in VS Code.
+2. Install all dependencies from the repository root:
 
-From the repository root:
+   ```bash
+   npm run install:all
+   ```
 
-```bash
-npm run install:all
-```
+3. Configure the backend:
 
-### 2. Configure the backend
+   ```bash
+   cp backend/.env.example backend/.env
+   ```
 
-Copy `backend/.env.example` to `backend/.env` and set values:
+   Set `MONGODB_URI`, a long random `JWT_SECRET`, and `CLIENT_URL` in `backend/.env`.
 
-```env
-PORT=5000
-NODE_ENV=development
-MONGODB_URI=mongodb://127.0.0.1:27017/forma_market
-JWT_SECRET=replace_this_with_a_long_random_secret
-JWT_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
+4. Configure the frontend:
 
-# Optional local admin account (set both values before seeding)
-SEED_ADMIN_EMAIL=admin@example.com
-SEED_ADMIN_PASSWORD=use-a-strong-password-here
-```
+   ```bash
+   cp frontend/.env.example frontend/.env
+   ```
 
-Use a long, unique secret for `JWT_SECRET`. Never commit `.env` files or production credentials.
+   Set `VITE_API_URL=http://localhost:5000/api` for local development.
 
-### 3. Configure the frontend
+5. (Optional but recommended) Add an admin account to `backend/.env` before seeding:
 
-Copy `frontend/.env.example` to `frontend/.env`:
+   ```env
+   SEED_ADMIN_EMAIL=admin@formamarket.local
+   SEED_ADMIN_PASSWORD=Choose-A-Strong-Password
+   ```
 
-```env
-VITE_API_URL=http://localhost:5000/api
-```
+6. Seed the sample product catalogue and optional admin account:
 
-### 4. Seed sample products
+   ```bash
+   npm run seed
+   ```
 
-Make sure MongoDB is running, then execute:
+7. Start frontend and backend together from the repository root:
 
-```bash
-npm run seed --prefix backend
-```
+   ```bash
+   npm run dev
+   ```
 
-This inserts eight sample products. Running the seed script replaces the existing product collection, so do not run it against a production database containing real products.
+8. Open `http://localhost:5173`. The API health endpoint is `http://localhost:5000/api/health`.
 
-### 5. Start the application
+## Admin workspace
 
-From the repository root:
+After seeding with `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`, sign in using those credentials and open `/admin` (or choose **Studio admin** in the navigation). The admin role is assigned only by the backend seed configuration; public registration always creates a customer account.
 
-```bash
-npm run dev
-```
+Admin capabilities:
 
-- Frontend: http://localhost:5173
-- Backend: http://localhost:5000
-- Health check: http://localhost:5000/api/health
+- View revenue, order, customer and product totals.
+- Review recent orders and low-stock items.
+- Create, edit and delete products.
+- Update order fulfilment status.
 
-You can also start each part separately:
+## Main API routes
 
-```bash
-npm run dev --prefix backend
-npm run dev --prefix frontend
-```
-
-## API reference
-
-Base URL: `http://localhost:5000/api`
-
-| Method | Endpoint | Access | Purpose |
+| Method | Route | Access | Purpose |
 |---|---|---|---|
-| GET | `/health` | Public | API health check |
-| POST | `/auth/register` | Public | Create customer account |
-| POST | `/auth/login` | Public | Sign in |
-| GET | `/auth/me` | Authenticated | Current user |
-| GET | `/products` | Public | List/search/filter products |
-| GET | `/products/:slug` | Public | Product details |
-| POST | `/products` | Admin | Create product |
-| PATCH | `/products/:id` | Admin | Update product |
-| DELETE | `/products/:id` | Admin | Delete product |
-| POST | `/orders` | Authenticated | Place an order |
-| GET | `/orders/my-orders` | Authenticated | Current user's orders |
-| GET | `/orders/:id` | Authenticated | Get own order |
+| GET | `/api/health` | Public | API health |
+| GET | `/api/products` | Public | Product listing, filtering, search, sorting |
+| GET | `/api/products/:slug` | Public | Product details |
+| POST | `/api/auth/register` | Public | Customer registration |
+| POST | `/api/auth/login` | Public | Login and JWT |
+| GET | `/api/auth/me` | Signed in | Current user |
+| POST | `/api/orders` | Signed in | Place an order |
+| GET | `/api/orders/my-orders` | Signed in | Customer order history |
+| GET | `/api/admin/dashboard` | Admin | Dashboard metrics |
+| GET | `/api/admin/orders` | Admin | All orders |
+| PATCH | `/api/admin/orders/:id/status` | Admin | Update order status |
+| POST | `/api/products` | Admin | Create product |
+| PATCH | `/api/products/:id` | Admin | Update product |
+| DELETE | `/api/products/:id` | Admin | Delete product |
 
-### Product query parameters
+## Scripts
 
-- `category`: `Art & Prints`, `Apparel`, `Objects`, or `Accessories`
-- `search`: text search
-- `featured`: `true` for featured items
-- `sort`: `newest`, `price-low`, `price-high`, or `name`
-- `page`, `limit`: pagination (maximum limit 60)
+From repository root:
 
-Authenticated endpoints use `Authorization: Bearer <token>`.
+- `npm run install:all` — install root, backend and frontend dependencies.
+- `npm run dev` — run backend and frontend concurrently.
+- `npm run build` — build the frontend for production.
+- `npm run seed` — insert sample products and optionally create/update the admin account.
+- `npm start` — start the backend in production mode.
 
-## Admin access
+## Deployment notes
 
-Product write routes are protected by the `admin` role. The public registration endpoint always creates a `customer` account. For local development only, set both `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `backend/.env` before running the seed script to create/update a local admin account. Do not use the seed-admin credentials or workflow as a production account-provisioning system. The storefront currently uses the customer shopping flow and does not include a visual admin dashboard.
+Deploy `frontend` and `backend` as separate services from this same GitHub repository. Set the frontend build command to `npm install && npm run build` with output directory `dist`. Set the backend start command to `npm start`. Configure production `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL` (your deployed frontend origin), and frontend `VITE_API_URL` (your deployed backend `/api` URL). Never commit `.env` files or real secrets.
 
-## Checkout notes
+## Important project notes
 
-- The backend fetches product prices from MongoDB; it does not trust prices sent by the browser.
-- Orders use Cash on Delivery in this internship implementation.
-- Delivery is ৳150 for orders below ৳5,000 and free for orders of ৳5,000 or more.
-- Payment gateway integration, email notifications and production shipping integrations are not included.
-
-## Build
-
-```bash
-npm run build
-```
-
-The production frontend bundle is generated in `frontend/dist/`. Deploy the frontend and backend as separate services while keeping them in this same GitHub repository. Set `VITE_API_URL`, `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` to the correct production values.
-
-## CodeAlpha submission checklist
-
-- [ ] Push this complete repository to GitHub as `CodeAlpha_FormaMarket`
-- [ ] Include both `frontend/` and `backend/` in the same repository
-- [ ] Verify registration, login, product browsing, cart and checkout locally
-- [ ] Verify orders are stored in MongoDB
-- [ ] Deploy the application if required
-- [ ] Record a project walkthrough video and include the GitHub repository link in the LinkedIn post
-- [ ] Submit through the official CodeAlpha submission form
-
-## License
-
-Created as an educational internship project for CodeAlpha. Replace demo product imagery and content with assets you own or have permission to use before public commercial use.
+- Product images in the seed catalogue use remote Unsplash image URLs; internet access is needed to display them.
+- Checkout currently supports Cash on Delivery; no online payment gateway is claimed or integrated.
+- This archive contains source code and setup instructions. Install dependencies and connect MongoDB in your own environment before runtime testing and deployment.

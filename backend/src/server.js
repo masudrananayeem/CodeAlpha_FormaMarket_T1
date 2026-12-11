@@ -8,6 +8,7 @@ import { connectDB } from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import productRoutes from './routes/productRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 const app = express();
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
@@ -17,6 +18,7 @@ if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }), authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', rateLimit({ windowMs: 15 * 60 * 1000, limit: 30 }), orderRoutes);
+app.use('/api/admin', adminRoutes);
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: 'FORMA Market API', timestamp: new Date().toISOString() }));
 app.use((req, res) => res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` }));
 app.use((err, _req, res, _next) => {
