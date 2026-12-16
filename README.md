@@ -1,101 +1,153 @@
-# FORMA Market — V3
+# FORMA Market — CodeAlpha Task 1 (Final Organized Edition)
 
-A full-stack creative e-commerce marketplace built for the CodeAlpha Full Stack Development internship, Task 1 (Simple E-commerce Store).
+FORMA Market is a full-stack, multi-page e-commerce application prepared for the CodeAlpha Full Stack Development internship, Task 1: Simple E-commerce Store. The customer storefront and administrator panel are separate frontend applications, while both use one shared backend API. All three parts remain in one Git repository.
 
-## Project structure
+## Repository structure
 
 ```text
-CodeAlpha_FormaMarket/
-├── frontend/   # React + Vite + TypeScript storefront and admin UI
-├── backend/    # Express REST API + MongoDB models
+CodeAlpha_FormaMarket_T1/
+├── frontend/
+│   ├── storefront/              # Customer website — React + Vite + TypeScript
+│   │   └── src/
+│   │       ├── components/
+│   │       ├── context/
+│   │       ├── pages/
+│   │       ├── services/
+│   │       └── types.ts
+│   └── admin/                   # Separate admin application — React + Vite + TypeScript
+│       └── src/
+│           ├── components/
+│           ├── layouts/
+│           ├── pages/
+│           ├── services/
+│           └── types.ts
+├── backend/                     # Express REST API + MongoDB/Mongoose
+│   └── src/
+│       ├── config/
+│       ├── controllers/
+│       ├── middleware/
+│       ├── models/
+│       ├── routes/
+│       ├── utils/
+│       └── server.js
+├── docs/
+│   ├── DEPLOYMENT.md
+│   └── QA-CHECKLIST.md
 ├── package.json
 ├── .gitignore
 └── README.md
 ```
 
-## V3 improvements
+## Technology stack
 
-- Persistent wishlist with a dedicated page, navigation count, product-card save controls and product-detail save controls.
-- Wishlist persists in browser localStorage across refreshes on the same device.
-- Debounced shop search to reduce repeated API requests while typing.
-- Improved responsive wishlist layouts and empty state.
-- Existing customer storefront, cart, authentication, checkout, order history and protected admin product/order management retained.
-- Frontend and backend remain separate folders in one Git repository.
+- Storefront and admin: React 18, TypeScript, Vite, React Router, Framer Motion (storefront), Lucide React.
+- Backend: Node.js, Express, MongoDB, Mongoose.
+- Security: JWT authentication, bcrypt password hashing, role-based admin authorization, Helmet, CORS allowlist, rate limiting.
 
-## Technology
+## Applications and local URLs
 
-- Frontend: React 18, Vite, TypeScript, React Router, Tailwind CSS, Framer Motion, Lucide React.
-- Backend: Node.js, Express, MongoDB, Mongoose, JWT, bcryptjs, Helmet and express-rate-limit.
+| Application | URL | Purpose |
+|---|---|---|
+| Customer storefront | http://localhost:5173 | Browse products, cart, checkout, account, wishlist and orders |
+| Admin panel | http://localhost:5174 | Dashboard, products, orders and customers |
+| Backend API | http://localhost:5000 | REST API |
+| Health check | http://localhost:5000/api/health | API status |
 
-## Requirements
+## Setup on Windows / VS Code
 
-- Node.js 20 or newer recommended.
-- MongoDB local instance or MongoDB Atlas database.
+**1. Requirements**
 
-## Setup
+Install Node.js 20 LTS or newer and have a MongoDB local instance or MongoDB Atlas connection available.
 
-1. Extract the ZIP and open the `CodeAlpha_FormaMarket` folder in VS Code.
-2. Install root dependencies and both application dependencies:
+**2. Extract and open the repository root**
 
-   ```bash
-   npm run install:all
-   ```
+Open the folder containing this README in VS Code. Do not open only `frontend/storefront` or `frontend/admin`.
 
-3. Copy `backend/.env.example` to `backend/.env` and set `MONGODB_URI`, a long random `JWT_SECRET`, and `CLIENT_URL`.
-4. Copy `frontend/.env.example` to `frontend/.env`. Set `VITE_API_URL=http://localhost:5000/api` for local development.
-5. (Optional) Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` in `backend/.env` to create/update a development admin account.
-6. Add sample products and the optional admin account:
+**3. Install dependencies**
 
-   ```bash
-   npm run seed
-   ```
+```bash
+npm run install:all
+```
 
-7. Start frontend and backend together:
+**4. Configure the backend**
 
-   ```bash
-   npm run dev
-   ```
+Copy `backend/.env.example` to `backend/.env`. Set your MongoDB connection string and replace `JWT_SECRET` with a long random secret. Set a private admin email and password for local development.
 
-Frontend: http://localhost:5173  
-Backend: http://localhost:5000  
-Health check: http://localhost:5000/api/health
+**5. Configure both frontend apps**
+
+Copy `frontend/storefront/.env.example` to `frontend/storefront/.env` and `frontend/admin/.env.example` to `frontend/admin/.env`. The defaults are correct for local development.
+
+**6. Seed sample products and create the development admin**
+
+```bash
+npm run seed
+```
+
+The seed script inserts or updates the sample products by slug; it does not delete the existing catalogue. If both `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` are configured, it creates or updates that admin account. Change the sample password before using the app beyond local development.
+
+**7. Start all three services**
+
+```bash
+npm run dev
+```
+
+Open the storefront and admin URLs listed above. Use the admin email/password configured in `backend/.env` to sign in at the admin URL.
+
+## Customer website pages and features
+
+- Home page with featured products and editorial sections.
+- Shop page with category filters, debounced search, sorting and server-side pagination.
+- Product details page.
+- Registration and login.
+- Persistent cart and wishlist (browser local storage).
+- Checkout with server-side price and stock verification; Cash on Delivery.
+- Customer order history with server-side pagination and order status display.
+- Responsive navigation, product grids, forms and mobile layouts.
+
+## Separate admin panel pages and controls
+
+- Secure admin login; the API checks the admin role on every protected admin endpoint.
+- Overview dashboard: sales total, order count, customer count, product count, recent orders and low-stock list.
+- Products: create, edit, delete, search and server-side pagination.
+- Orders: search, filter by status, server-side pagination and status updates.
+- Customers: search, server-side pagination and suspend/restore customer accounts.
+- Suspending an account prevents subsequent login and invalidates protected API access.
+
+## Pagination and scalability notes
+
+- Storefront product listing is paginated by the backend; the browser only receives the current page.
+- Admin product, order and customer lists use backend `skip`/`limit` pagination and total-count metadata.
+- API pagination defaults to 10 records and caps page size at 100 for admin lists; public product listing caps page size at 60.
+- Search and status filters are applied before counting and pagination, so the page count reflects the filtered result set.
+- MongoDB indexes include product text search, unique product slug, unique user email and timestamp-backed sort fields. For very large catalogues, consider compound indexes and cursor pagination after measuring query plans.
 
 ## Useful commands
 
 ```bash
-npm run dev       # run frontend and backend together
-npm run build     # build the frontend
-npm run start     # start the backend in production mode
-npm run seed      # seed sample products and optional admin
+npm run dev                 # Start API, storefront and admin together
+npm run build               # Production build both frontend apps
+npm run build:storefront    # Build customer website only
+npm run build:admin         # Build admin panel only
+npm run check:backend       # Check backend JavaScript syntax
+npm run seed                # Seed sample catalogue and optional admin account
+npm run start               # Start backend in production mode
 ```
 
-## Main customer features
+## Deployment overview
 
-- Browse, search, filter and sort products.
-- View product details and stock availability.
-- Save/remove products from wishlist.
-- Add products to cart and update quantities.
-- Register/login with password hashing and JWT authentication.
-- Checkout and place orders (Cash on Delivery flow).
-- View order history and order status.
+Deploy the backend as a Node.js service and connect it to MongoDB Atlas. Deploy `frontend/storefront` and `frontend/admin` as two separate static sites. Set each frontend's `VITE_API_URL` to the deployed API URL plus `/api`. Set the backend `CLIENT_URL` to the comma-separated list of both deployed frontend origins. Detailed notes are in `docs/DEPLOYMENT.md`.
 
-## Admin features
+## Important production notes
 
-- Protected admin dashboard and summary metrics.
-- Create, edit and delete products.
-- Review customer orders and update order statuses.
-- Monitor low-stock products.
-
-## Important notes
-
-- Wishlist and cart are browser-local and are not synchronized across devices.
-- Configure real MongoDB credentials and unique JWT secrets before deployment.
-- Never commit `.env` files, API secrets or real customer data.
-- Use HTTPS in production and configure `CLIENT_URL` and `VITE_API_URL` for the deployed domains.
-- Payment gateway integration is not included; the checkout currently uses Cash on Delivery.
+- Never commit `.env` files, MongoDB credentials, JWT secrets or admin passwords.
+- Use HTTPS for all deployed apps and API requests.
+- Do not use the sample admin credentials in production.
+- The current checkout supports Cash on Delivery only; no online payment gateway is integrated.
+- Cart and wishlist are stored locally in the browser and are not synchronized between devices.
+- Before final submission, complete the manual test cases in `docs/QA-CHECKLIST.md` against your own MongoDB instance.
 
 ## CodeAlpha submission
 
 Repository name: `CodeAlpha_FormaMarket`
 
-Keep both `frontend/` and `backend/` in this same repository. Include a project demo video and GitHub repository link in your LinkedIn project post, then submit through the internship submission form.
+Keep `frontend/storefront`, `frontend/admin` and `backend` inside the same repository. Upload the complete source code, publish a short project walkthrough video with the repository link on LinkedIn, and submit through the CodeAlpha submission form as instructed in the internship brief.

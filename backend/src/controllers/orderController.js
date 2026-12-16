@@ -5,7 +5,7 @@ import Product from '../models/Product.js';
 export async function createOrder(req, res) {
   const { items, shippingAddress } = req.body;
   const required = ['fullName', 'phone', 'address', 'city'];
-  if (!Array.isArray(items) || !items.length || !shippingAddress || required.some((key) => !shippingAddress[key]?.trim())) {
+  if (!Array.isArray(items) || !items.length || !shippingAddress || required.some((key) => typeof shippingAddress[key] !== 'string' || !shippingAddress[key].trim())) {
     return res.status(400).json({ message: 'Add at least one item and complete all required shipping details.' });
   }
   const normalized = [];
@@ -44,8 +44,14 @@ export async function createOrder(req, res) {
   }
 }
 export async function getMyOrders(req, res) {
-  const orders = await Order.find({ user: req.user._id }).sort({ createdAt: -1 });
-  res.json({ orders });
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
+  const filter = { user: req.user._id };
+  const [orders, total] = await Promise.all([
+    Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit),
+    Order.countDocuments(filter)
+  ]);
+  res.json({ orders, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 }
 export async function getOrder(req, res) {
   const order = await Order.findOne({ _id: req.params.id, user: req.user._id });

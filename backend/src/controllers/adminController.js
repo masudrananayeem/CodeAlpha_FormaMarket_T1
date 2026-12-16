@@ -2,19 +2,55 @@ import Product from '../models/Product.js';
 import Order from '../models/Order.js';
 import User from '../models/User.js';
 
-export async function dashboard(req, res) {
+function paginationFrom(query) {
+  const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(query.limit, 10) || 10));
+  return { page, limit, skip: (page - 1) * limit };
+}
+function escapeRegex(value) { return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+export async function dashboard(_req, res) {
   const [products, orders, customers, revenue, recentOrders, lowStock] = await Promise.all([
     Product.countDocuments(), Order.countDocuments(), User.countDocuments({ role: 'customer' }),
     Order.aggregate([{ $match: { status: { $ne: 'cancelled' } } }, { $group: { _id: null, total: { $sum: '$total' } } }]),
-    Order.find().sort({ createdAt: -1 }).limit(8).select('items total status createdAt shippingAddress.fullName'),
+    Order.find().sort({ createdAt: -1 }).limit(8).select('items total status createdAt shippingAddress.fullName').populate('user', 'name email'),
     Product.find({ stock: { $lte: 5 } }).sort({ stock: 1 }).limit(8).select('name stock image')
   ]);
   res.json({ stats: { products, orders, customers, revenue: revenue[0]?.total || 0 }, recentOrders, lowStock });
 }
-export async function allOrders(req, res) {
-  const orders = await Order.find().sort({ createdAt: -1 }).limit(100).populate('user', 'name email');
-  res.json({ orders });
+
+export async function allProducts(req, res) {
+  const { page, limit, skip } = paginationFrom(req.query);
+  const search = String(req.query.search || '').trim();
+  const filter = search ? { $or: [ { name: { $regex: escapeRegex(search), $options: 'i' } }, { category: { $regex: escapeRegex(search), $options: 'i' } }, { artist: { $regex: escapeRegex(search), $options: 'i' } } ] } : {};
+  const [items, total] = await Promise.all([
+    Product.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).lean(),
+    Product.countDocuments(filter)
+  ]);
+  res.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
 }
+
+export async function allOrders(req, res) {
+  const { page, limit, skip } = paginationFrom(req.query);
+  const filter = {};
+  const status = String(req.query.status || '').trim();
+  if (status && ['placed', 'processing', 'shipped', 'delivered', 'cancelled'].includes(status)) filter.status = status;
+  const search = String(req.query.search || '').trim();
+  if (search) {
+    const regex = new RegExp(escapeRegex(search), 'i');
+    const matchingUsers = await User.find({ $or: [{ email: regex }, { name: regex }] }).select('_id').lean();
+    const or = [{ 'shippingAddress.fullName': regex }, { 'shippingAddress.phone': regex }];
+    if (matchingUsers.length) or.push({ user: { $in: matchingUsers.map((u) => u._id) } });
+    if (/^[a-f0-9]{24}$/i.test(search)) or.push({ _id: search });
+    filter.$or = or;
+  }
+  const [items, total] = await Promise.all([
+    Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).populate('user', 'name email').lean(),
+    Order.countDocuments(filter)
+  ]);
+  res.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+}
+
 export async function updateOrderStatus(req, res) {
   const allowed = ['placed', 'processing', 'shipped', 'delivered', 'cancelled'];
   if (!allowed.includes(req.body.status)) return res.status(400).json({ message: 'Invalid order status.' });
@@ -27,4 +63,26 @@ export async function updateOrderStatus(req, res) {
   order.status = req.body.status;
   await order.save();
   res.json({ order, message: 'Order status updated.' });
+}
+
+export async function allCustomers(req, res) {
+  const { page, limit, skip } = paginationFrom(req.query);
+  const search = String(req.query.search || '').trim();
+  const filter = { role: 'customer' };
+  if (search) { const regex = new RegExp(escapeRegex(search), 'i'); filter.$or = [{ name: regex }, { email: regex }]; }
+  const [users, total] = await Promise.all([
+    User.find(filter).select('name email role isActive createdAt').sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).lean(),
+    User.countDocuments(filter)
+  ]);
+  const items = users.map((user) => ({ id: String(user._id), name: user.name, email: user.email, role: user.role, isActive: user.isActive !== false, createdAt: user.createdAt }));
+  res.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+}
+
+export async function updateCustomerStatus(req, res) {
+  if (typeof req.body.isActive !== 'boolean') return res.status(400).json({ message: 'isActive must be a boolean.' });
+  const customer = await User.findOne({ _id: req.params.id, role: 'customer' });
+  if (!customer) return res.status(404).json({ message: 'Customer not found.' });
+  customer.isActive = req.body.isActive;
+  await customer.save();
+  res.json({ user: { id: String(customer._id), name: customer.name, email: customer.email, role: customer.role, isActive: customer.isActive } });
 }

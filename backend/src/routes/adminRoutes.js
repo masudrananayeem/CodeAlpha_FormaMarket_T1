@@ -1,9 +1,12 @@
 import { Router } from 'express';
 import { protect, adminOnly } from '../middleware/auth.js';
-import { allOrders, dashboard, updateOrderStatus } from '../controllers/adminController.js';
+import { allCustomers, allOrders, allProducts, dashboard, updateCustomerStatus, updateOrderStatus } from '../controllers/adminController.js';
 const router = Router();
 router.use(protect, adminOnly);
 router.get('/dashboard', dashboard);
+router.get('/products', allProducts);
 router.get('/orders', allOrders);
 router.patch('/orders/:id/status', updateOrderStatus);
+router.get('/customers', allCustomers);
+router.patch('/customers/:id/status', updateCustomerStatus);
 export default router;

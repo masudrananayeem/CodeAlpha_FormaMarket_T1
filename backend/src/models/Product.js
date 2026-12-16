@@ -15,5 +15,6 @@ const productSchema = new mongoose.Schema({
   edition: { type: String, default: 'Open edition' },
   tags: [{ type: String }]
 }, { timestamps: true });
-productSchema.index({ name: 'text', description: 'text', tags: 'text' });
+productSchema.index({ name: 'text', description: 'text', tags: 'text', artist: 'text', category: 'text' });
+productSchema.index({ createdAt: -1, _id: -1 });
 export default mongoose.model('Product', productSchema);

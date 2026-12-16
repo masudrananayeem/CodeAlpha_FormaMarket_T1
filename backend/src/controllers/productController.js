@@ -7,10 +7,10 @@ export async function getProducts(req, res) {
   if (featured === 'true') filter.featured = true;
   if (search?.trim()) filter.$text = { $search: search.trim() };
   const sortMap = { newest: { createdAt: -1 }, 'price-low': { price: 1 }, 'price-high': { price: -1 }, name: { name: 1 } };
-  const safeLimit = Math.min(Math.max(Number(limit) || 24, 1), 60);
-  const safePage = Math.max(Number(page) || 1, 1);
+  const safeLimit = Math.min(Math.max(Number.parseInt(limit, 10) || 24, 1), 60);
+  const safePage = Math.max(Number.parseInt(page, 10) || 1, 1);
   const [products, total] = await Promise.all([
-    Product.find(filter).sort(sortMap[sort] || sortMap.newest).skip((safePage - 1) * safeLimit).limit(safeLimit),
+    Product.find(filter).sort({ ...(sortMap[sort] || sortMap.newest), _id: -1 }).skip((safePage - 1) * safeLimit).limit(safeLimit),
     Product.countDocuments(filter)
   ]);
   res.json({ products, pagination: { page: safePage, limit: safeLimit, total, pages: Math.ceil(total / safeLimit) } });

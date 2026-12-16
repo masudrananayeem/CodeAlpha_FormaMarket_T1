@@ -1,15 +1,16 @@
 {
   "name": "codealpha-forma-market",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "scripts": {
-    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
-    "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend",
-    "build": "npm run build --prefix frontend",
+    "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend/storefront && npm install --prefix frontend/admin",
+    "dev": "concurrently -n API,STOREFRONT,ADMIN -c yellow,cyan,magenta \"npm run dev --prefix backend\" \"npm run dev --prefix frontend/storefront\" \"npm run dev --prefix frontend/admin\"",
+    "build": "npm run build --prefix frontend/storefront && npm run build --prefix frontend/admin",
+    "build:storefront": "npm run build --prefix frontend/storefront",
+    "build:admin": "npm run build --prefix frontend/admin",
     "start": "npm run start --prefix backend",
-    "seed": "npm run seed --prefix backend"
+    "seed": "npm run seed --prefix backend",
+    "check:backend": "node --check backend/src/server.js && node --check backend/src/controllers/adminController.js && node --check backend/src/controllers/orderController.js"
   },
-  "devDependencies": {
-    "concurrently": "^9.1.2"
-  }
+  "devDependencies": { "concurrently": "^9.1.2" }
 }

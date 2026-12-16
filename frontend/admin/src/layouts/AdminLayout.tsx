@@ -1,0 +1,11 @@
+import { useState } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Boxes, ChartNoAxesCombined, ChevronRight, ClipboardList, LogOut, Menu, Users, X } from 'lucide-react';
+import { TOKEN_KEY } from '../services/api';
+import type { AdminUser } from '../types';
+const links=[{to:'/',label:'Overview',icon:ChartNoAxesCombined,end:true},{to:'/products',label:'Products',icon:Boxes},{to:'/orders',label:'Orders',icon:ClipboardList},{to:'/customers',label:'Customers',icon:Users}];
+export default function AdminLayout({user,onLogout}:{user:AdminUser;onLogout:()=>void}) {
+ const [open,setOpen]=useState(false); const navigate=useNavigate();
+ const logout=()=>{localStorage.removeItem(TOKEN_KEY);onLogout();navigate('/login');};
+ return <div className="admin-shell"><aside className={`sidebar ${open?'sidebar-open':''}`}><div className="side-brand"><span className="brand-symbol">F.</span><div><strong>FORMA</strong><small>MARKET · ADMIN</small></div><button className="side-close" onClick={()=>setOpen(false)} aria-label="Close menu"><X/></button></div><div className="side-label">WORKSPACE</div><nav className="side-nav">{links.map(({to,label,icon:Icon,end})=><NavLink key={to} to={to} end={end} onClick={()=>setOpen(false)}><Icon size={18}/><span>{label}</span><ChevronRight className="nav-chevron" size={15}/></NavLink>)}</nav><div className="side-bottom"><div className="admin-profile"><div className="avatar">{user.name?.slice(0,1).toUpperCase()||'A'}</div><div><strong>{user.name}</strong><small>Administrator</small></div></div><button className="logout-button" onClick={logout}><LogOut size={17}/> Sign out</button></div></aside><div className="admin-main"><header className="topbar"><button className="mobile-menu" onClick={()=>setOpen(true)} aria-label="Open navigation"><Menu/></button><div><span className="breadcrumb">FORMA MARKET <b>/</b> ADMIN WORKSPACE</span><strong>Control centre</strong></div><a className="store-link" href={import.meta.env.VITE_STOREFRONT_URL||'http://localhost:5173'} target="_blank" rel="noreferrer">View storefront <ChevronRight size={15}/></a></header><main className="page-content"><Outlet/></main></div>{open&&<button className="sidebar-scrim" onClick={()=>setOpen(false)} aria-label="Close navigation"/>}</div>
+}

@@ -1,0 +1,6 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+export default function Pagination({page,pages,total,limit,onChange}:{page:number;pages:number;total:number;limit:number;onChange:(page:number)=>void}) {
+  if (pages <= 1) return <div className="pagination-meta">Showing {total ? 1 : 0}–{Math.min(total,limit)} of {total}</div>;
+  const start=Math.max(1,Math.min(page-2,pages-4)); const end=Math.min(pages,start+4); const nums=Array.from({length:end-start+1},(_,i)=>start+i);
+  return <div className="pagination-wrap"><span className="pagination-meta">Showing {(page-1)*limit+1}–{Math.min(page*limit,total)} of {total}</span><div className="pagination"><button aria-label="Previous page" disabled={page<=1} onClick={()=>onChange(page-1)}><ChevronLeft size={16}/></button>{start>1&&<><button onClick={()=>onChange(1)}>1</button>{start>2&&<span>…</span>}</>}{nums.map(n=><button key={n} className={n===page?'current':''} onClick={()=>onChange(n)}>{n}</button>)}{end<pages&&<>{end<pages-1&&<span>…</span>}<button onClick={()=>onChange(pages)}>{pages}</button></>}<button aria-label="Next page" disabled={page>=pages} onClick={()=>onChange(page+1)}><ChevronRight size={16}/></button></div></div>;
+}

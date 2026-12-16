@@ -15,6 +15,7 @@ export async function login(req, res) {
   if (!email || !password) return res.status(400).json({ message: 'Email and password are required.' });
   const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
   if (!user || !(await user.comparePassword(password))) return res.status(401).json({ message: 'Email or password is incorrect.' });
+  if (user.isActive === false) return res.status(403).json({ message: 'This account has been suspended. Please contact support.' });
   res.json({ token: createToken(user), user: safeUser(user) });
 }
 export async function me(req, res) { res.json({ user: safeUser(req.user) }); }

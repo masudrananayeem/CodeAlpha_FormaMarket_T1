@@ -15,16 +15,18 @@ const products = [
 ];
 try {
   await connectDB();
-  await Product.deleteMany({});
-  await Product.insertMany(products);
+  for (const product of products) {
+    await Product.findOneAndUpdate({ slug: product.slug }, { $set: product }, { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true });
+  }
   if (process.env.SEED_ADMIN_EMAIL && process.env.SEED_ADMIN_PASSWORD) {
     let admin = await User.findOne({ email: process.env.SEED_ADMIN_EMAIL.toLowerCase() });
     if (!admin) admin = new User({ email: process.env.SEED_ADMIN_EMAIL });
     admin.name = 'FORMA Market Admin';
     admin.password = process.env.SEED_ADMIN_PASSWORD;
     admin.role = 'admin';
+    admin.isActive = true;
     await admin.save();
   }
-  console.log(`Seeded ${products.length} FORMA Market products.`);
+  console.log(`Seeded or updated ${products.length} FORMA Market products.`);
 } catch (error) { console.error(error); process.exitCode = 1; }
 finally { const mongoose = await import('mongoose'); await mongoose.default.disconnect(); }
