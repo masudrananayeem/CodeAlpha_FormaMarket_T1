@@ -4,7 +4,7 @@ const productSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
   slug: { type: String, required: true, unique: true },
   description: { type: String, required: true },
-  category: { type: String, required: true, enum: ['Art & Prints', 'Apparel', 'Objects', 'Accessories'] },
+  category: { type: String, required: true, trim: true, maxlength: 60 },
   price: { type: Number, required: true, min: 0 },
   compareAtPrice: { type: Number, min: 0 },
   image: { type: String, required: true },

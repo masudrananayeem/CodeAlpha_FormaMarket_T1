@@ -1,6 +1,8 @@
 import Product from '../models/Product.js';
 import Order from '../models/Order.js';
 import User from '../models/User.js';
+import Review from '../models/Review.js';
+import NewsletterSubscriber from '../models/NewsletterSubscriber.js';
 
 function paginationFrom(query) {
   const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
@@ -10,13 +12,14 @@ function paginationFrom(query) {
 function escapeRegex(value) { return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 export async function dashboard(_req, res) {
-  const [products, orders, customers, revenue, recentOrders, lowStock] = await Promise.all([
+  const [products, orders, customers, revenue, recentOrders, lowStock, pendingReviews, subscribers] = await Promise.all([
     Product.countDocuments(), Order.countDocuments(), User.countDocuments({ role: 'customer' }),
     Order.aggregate([{ $match: { status: { $ne: 'cancelled' } } }, { $group: { _id: null, total: { $sum: '$total' } } }]),
     Order.find().sort({ createdAt: -1 }).limit(8).select('items total status createdAt shippingAddress.fullName').populate('user', 'name email'),
-    Product.find({ stock: { $lte: 5 } }).sort({ stock: 1 }).limit(8).select('name stock image')
+    Product.find({ stock: { $lte: 5 } }).sort({ stock: 1 }).limit(8).select('name stock image'),
+    Review.countDocuments({ status: 'pending' }), NewsletterSubscriber.countDocuments({ status: 'subscribed' })
   ]);
-  res.json({ stats: { products, orders, customers, revenue: revenue[0]?.total || 0 }, recentOrders, lowStock });
+  res.json({ stats: { products, orders, customers, revenue: revenue[0]?.total || 0, pendingReviews, subscribers }, recentOrders, lowStock });
 }
 
 export async function allProducts(req, res) {
@@ -85,4 +88,40 @@ export async function updateCustomerStatus(req, res) {
   customer.isActive = req.body.isActive;
   await customer.save();
   res.json({ user: { id: String(customer._id), name: customer.name, email: customer.email, role: customer.role, isActive: customer.isActive } });
+}
+
+
+export async function allReviews(req, res) {
+  const { page, limit, skip } = paginationFrom(req.query);
+  const status = String(req.query.status || '').trim();
+  const filter = status && ['pending', 'approved', 'rejected'].includes(status) ? { status } : {};
+  const [items, total] = await Promise.all([
+    Review.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).populate('user', 'name email').populate('product', 'name image slug').lean(),
+    Review.countDocuments(filter)
+  ]);
+  res.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+}
+
+export async function moderateReview(req, res) {
+  const { status } = req.body;
+  if (!['approved', 'rejected', 'pending'].includes(status)) return res.status(400).json({ message: 'Invalid review status.' });
+  const review = await Review.findByIdAndUpdate(req.params.id, { status }, { new: true, runValidators: true });
+  if (!review) return res.status(404).json({ message: 'Review not found.' });
+  res.json({ review, message: `Review ${status}.` });
+}
+
+export async function allSubscribers(req, res) {
+  const { page, limit, skip } = paginationFrom(req.query);
+  const [items, total] = await Promise.all([
+    NewsletterSubscriber.find({ status: 'subscribed' }).sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit).lean(),
+    NewsletterSubscriber.countDocuments({ status: 'subscribed' })
+  ]);
+  res.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+}
+
+
+export async function removeSubscriber(req, res) {
+  const subscriber = await NewsletterSubscriber.findByIdAndDelete(req.params.id);
+  if (!subscriber) return res.status(404).json({ message: 'Subscriber not found.' });
+  res.json({ message: 'Subscriber removed from the audience.' });
 }

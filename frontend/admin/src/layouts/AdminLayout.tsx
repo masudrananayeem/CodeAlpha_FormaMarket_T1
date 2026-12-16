@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Boxes, ChartNoAxesCombined, ChevronRight, ClipboardList, LogOut, Menu, Users, X } from 'lucide-react';
+import { Boxes, ChartNoAxesCombined, ChevronRight, ClipboardList, LogOut, Menu, Users, X, Star, Mail } from 'lucide-react';
 import { TOKEN_KEY } from '../services/api';
 import type { AdminUser } from '../types';
-const links=[{to:'/',label:'Overview',icon:ChartNoAxesCombined,end:true},{to:'/products',label:'Products',icon:Boxes},{to:'/orders',label:'Orders',icon:ClipboardList},{to:'/customers',label:'Customers',icon:Users}];
+const links=[{to:'/',label:'Overview',icon:ChartNoAxesCombined,end:true},{to:'/products',label:'Products',icon:Boxes},{to:'/orders',label:'Orders',icon:ClipboardList},{to:'/customers',label:'Customers',icon:Users},{to:'/reviews',label:'Reviews',icon:Star},{to:'/subscribers',label:'Subscribers',icon:Mail}];
 export default function AdminLayout({user,onLogout}:{user:AdminUser;onLogout:()=>void}) {
  const [open,setOpen]=useState(false); const navigate=useNavigate();
  const logout=()=>{localStorage.removeItem(TOKEN_KEY);onLogout();navigate('/login');};

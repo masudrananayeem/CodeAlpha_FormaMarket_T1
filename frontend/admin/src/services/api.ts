@@ -1,4 +1,4 @@
-import type { AdminUser, Dashboard, Order, PageData, Product } from '../types';
+import type { AdminUser, Dashboard, NewsletterSubscriber, Order, PageData, Product, Review } from '../types';
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 const TOKEN_KEY = 'forma_admin_token';
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -19,6 +19,10 @@ export const adminApi = {
   orders: (page:number,limit:number,status:string,search:string) => request<PageData<Order>>(`/admin/orders?page=${page}&limit=${limit}&status=${encodeURIComponent(status)}&search=${encodeURIComponent(search)}`),
   updateOrder: (id:string,status:string) => request<{order:Order}>(`/admin/orders/${id}/status`,{method:'PATCH',body:JSON.stringify({status})}),
   customers: (page:number,limit:number,search:string) => request<PageData<AdminUser>>(`/admin/customers?page=${page}&limit=${limit}&search=${encodeURIComponent(search)}`),
-  updateCustomer: (id:string,isActive:boolean) => request<{user:AdminUser}>(`/admin/customers/${id}/status`,{method:'PATCH',body:JSON.stringify({isActive})})
+  updateCustomer: (id:string,isActive:boolean) => request<{user:AdminUser}>(`/admin/customers/${id}/status`,{method:'PATCH',body:JSON.stringify({isActive})}),
+  reviews: (page:number,limit:number,status:string) => request<PageData<Review>>(`/admin/reviews?page=${page}&limit=${limit}&status=${encodeURIComponent(status)}`),
+  moderateReview: (id:string,status:string) => request<{review:Review}>(`/admin/reviews/${id}/status`,{method:'PATCH',body:JSON.stringify({status})}),
+  subscribers: (page:number,limit:number) => request<PageData<NewsletterSubscriber>>(`/admin/subscribers?page=${page}&limit=${limit}`),
+  removeSubscriber: (id:string) => request<{message:string}>(`/admin/subscribers/${id}`,{method:'DELETE'})
 };
 export { TOKEN_KEY };

@@ -1,6 +1,6 @@
 {
   "name": "codealpha-forma-market",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
   "scripts": {
     "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend/storefront && npm install --prefix frontend/admin",
@@ -10,7 +10,10 @@
     "build:admin": "npm run build --prefix frontend/admin",
     "start": "npm run start --prefix backend",
     "seed": "npm run seed --prefix backend",
-    "check:backend": "node --check backend/src/server.js && node --check backend/src/controllers/adminController.js && node --check backend/src/controllers/orderController.js"
+    "check:backend": "node --check backend/src/server.js && node --check backend/src/config/db.js && node --check backend/src/controllers/adminController.js && node --check backend/src/controllers/authController.js && node --check backend/src/controllers/orderController.js && node --check backend/src/controllers/productController.js && node --check backend/src/controllers/reviewController.js && node --check backend/src/controllers/newsletterController.js && node --check backend/src/models/NewsletterSubscriber.js && node --check backend/src/models/Review.js && node --check backend/src/routes/adminRoutes.js && node --check backend/src/routes/authRoutes.js && node --check backend/src/routes/orderRoutes.js && node --check backend/src/routes/productRoutes.js && node --check backend/src/routes/reviewRoutes.js && node --check backend/src/routes/newsletterRoutes.js"
   },
-  "devDependencies": { "concurrently": "^9.1.2" }
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "license": "MIT"
 }

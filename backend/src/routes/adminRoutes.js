@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { protect, adminOnly } from '../middleware/auth.js';
-import { allCustomers, allOrders, allProducts, dashboard, updateCustomerStatus, updateOrderStatus } from '../controllers/adminController.js';
+import { allCustomers, allOrders, allProducts, allReviews, allSubscribers, dashboard, moderateReview, removeSubscriber, updateCustomerStatus, updateOrderStatus } from '../controllers/adminController.js';
 const router = Router();
 router.use(protect, adminOnly);
 router.get('/dashboard', dashboard);
@@ -9,4 +9,8 @@ router.get('/orders', allOrders);
 router.patch('/orders/:id/status', updateOrderStatus);
 router.get('/customers', allCustomers);
 router.patch('/customers/:id/status', updateCustomerStatus);
+router.get('/reviews', allReviews);
+router.patch('/reviews/:id/status', moderateReview);
+router.get('/subscribers', allSubscribers);
+router.delete('/subscribers/:id', removeSubscriber);
 export default router;

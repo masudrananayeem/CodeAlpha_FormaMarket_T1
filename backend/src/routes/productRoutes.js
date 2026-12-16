@@ -1,8 +1,10 @@
 import { Router } from 'express';
-import { createProduct, deleteProduct, getProduct, getProducts, updateProduct } from '../controllers/productController.js';
+import { createProduct, deleteProduct, getArtists, getCategories, getProduct, getProducts, updateProduct } from '../controllers/productController.js';
 import { adminOnly, protect } from '../middleware/auth.js';
 const router = Router();
 router.get('/', getProducts);
+router.get('/artists', getArtists);
+router.get('/categories', getCategories);
 router.get('/:slug', getProduct);
 router.post('/', protect, adminOnly, createProduct);
 router.patch('/:id', protect, adminOnly, updateProduct);
